@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Assignment 08 – Employee Management System</title>
+    <style>
+      :root {
+        --bg: #0b1320;
+        --card: #0f172a;
+        --muted: #94a3b8;
+        --text: #e5e7eb;
+        --accent: #38bdf8;
+        --danger: #ef4444;
+        --border: #1f2937;
+        --shadow: rgba(0, 0, 0, 0.25);
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica,
+          Arial, "Apple Color Emoji", "Segoe UI Emoji";
+        background: linear-gradient(
+          180deg,
+          #0b1320 0%,
+          #0b1320 50%,
+          #111827 100%
+        );
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      .container {
+        max-width: 960px;
+        margin: 48px auto;
+        padding: 24px;
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.04),
+          rgba(255, 255, 255, 0.02)
+        );
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: 0 10px 30px var(--shadow),
+          inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(6px);
+      }
+      header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      h1 {
+        font-size: 1.5rem;
+        margin: 0;
+        letter-spacing: 0.2px;
+      }
+      #countText {
+        color: var(--muted);
+        font-weight: 500;
+      }
+      form {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr auto;
+        gap: 12px;
+        align-items: start;
+        margin: 12px 0 24px;
+      }
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+      label {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      input[type="text"],
+      input[type="number"] {
+        background: #111827;
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 10px 12px;
+        border-radius: 12px;
+        outline: none;
+      }
+      input[type="text"]:focus,
+      input[type="number"]:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+      }
+      .error {
+        min-height: 1.1em;
+        font-size: 0.8rem;
+        color: var(--danger);
+        visibility: hidden;
+      }
+      .error.show {
+        visibility: visible;
+      }
+      button.add {
+        padding: 11px 16px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: linear-gradient(180deg, #111827, #0b1320);
+        color: var(--text);
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.06s ease, box-shadow 0.15s ease;
+        box-shadow: 0 6px 18px var(--shadow),
+          inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      }
+      button.add:hover {
+        transform: translateY(-1px);
+      }
+      button.add:active {
+        transform: translateY(0);
+      }
+      .table-wrap {
+        background: #0f172a;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px var(--shadow);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+      }
+      thead th {
+        text-align: left;
+        font-weight: 700;
+        color: var(--muted);
+        background: #0c1426;
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+      }
+      tbody td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #0f213c;
+      }
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+      .actions {
+        text-align: right;
+      }
+      .delete-btn {
+        padding: 6px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        color: #fecaca;
+        background: linear-gradient(
+          180deg,
+          rgba(239, 68, 68, 0.15),
+          rgba(239, 68, 68, 0.08)
+        );
+        cursor: pointer;
+      }
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 18px;
+      }
+      @media (max-width: 820px) {
+        form {
+          grid-template-columns: 1fr;
+        }
+        header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 6px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Employee Management System</h1>
+        <div id="countText" aria-live="polite">
+          Showing <span id="empCount">0</span> Employees
+        </div>
+      </header>
+
+      <form id="employeeForm" novalidate>
+        <div class="field">
+          <label for="name">Name</label>
+          <input
+            id="name"
+            type="text"
+            placeholder="e.g., Jane Doe"
+            autocomplete="off"
+          />
+          <div id="nameError" class="error">Name is required.</div>
+        </div>
+        <div class="field">
+          <label for="title">Title</label>
+          <input
+            id="title"
+            type="text"
+            placeholder="e.g., Software Engineer"
+            autocomplete="off"
+          />
+          <div id="titleError" class="error">Title is required.</div>
+        </div>
+        <div class="field">
+          <label for="extension">Extension</label>
+          <input
+            id="extension"
+            type="number"
+            placeholder="e.g., 4930"
+            inputmode="numeric"
+          />
+          <div id="extError" class="error">Extension is required.</div>
+        </div>
+        <div class="field" style="align-self: end">
+          <button id="addBtn" class="add" type="submit">Add Employee</button>
+        </div>
+      </form>
+
+      <div class="table-wrap">
+        <table aria-label="Employees">
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Title</th>
+              <th scope="col">Extension</th>
+              <th scope="col" class="actions">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="empTableBody">
+            <tr>
+              <td class="empty" colspan="4">No employees yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <script src="employee-management.js" defer></script>
+  </body>
+</html>
